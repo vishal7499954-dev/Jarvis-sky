@@ -13,7 +13,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
@@ -31,18 +30,10 @@ class MainActivity : ComponentActivity(), RecognitionListener {
     private var speech: SpeechService? = null
     private var modelDir: File? = null
 
-    private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            importVoskFolder(uri)
-        }
-    }
-
-    private val qwenPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            copyQwen(uri)
-        }
+    companion object {
+        private const val REQUEST_VOSK_FOLDER = 501
+        private const val REQUEST_QWEN_FILE = 502
+        private const val REQUEST_MIC = 41
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,10 +53,10 @@ class MainActivity : ComponentActivity(), RecognitionListener {
         fun addButton(label: String, click: () -> Unit) {
             layout.addView(Button(this).apply { text = label; setOnClickListener { click() } })
         }
-        addButton("Select existing Vosk model folder") { folderPicker.launch(null) }
+        addButton("Select existing Vosk model folder") { selectVoskFolder() }
         addButton("Start offline listening") { startListening() }
         addButton("Stop listening") { stopListening() }
-        addButton("Select Qwen3 GGUF model") { qwenPicker.launch(arrayOf("*/*")) }
+        addButton("Select Qwen3 GGUF model") { selectQwenFile() }
         addButton("Enable accessibility service") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
@@ -74,7 +65,34 @@ class MainActivity : ComponentActivity(), RecognitionListener {
         setContentView(ScrollView(this).apply { addView(layout) })
         status.text = "Choose your existing Vosk model folder to begin."
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 41)
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
+        }
+    }
+
+    private fun selectVoskFolder() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        startActivityForResult(intent, REQUEST_VOSK_FOLDER)
+    }
+
+    private fun selectQwenFile() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        startActivityForResult(intent, REQUEST_QWEN_FILE)
+    }
+
+    @Deprecated("Deprecated by Android; retained for broad API compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: SecurityException) { }
+        when (requestCode) {
+            REQUEST_VOSK_FOLDER -> importVoskFolder(uri)
+            REQUEST_QWEN_FILE -> copyQwen(uri)
         }
     }
 
@@ -139,7 +157,7 @@ class MainActivity : ComponentActivity(), RecognitionListener {
 
     private fun startListening() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 41)
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
             status.text = "Microphone permission required."
             return
         }
