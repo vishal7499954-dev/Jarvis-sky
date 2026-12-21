@@ -137,10 +137,11 @@ class MainActivity : ComponentActivity(), RecognitionListener {
 
     private fun startListening() {
         if (!micGranted) { requestMicPermission(); return }
-        if (!modelReady || model == null) { statusText = "Still preparing offline voice model…"; return }
+        val loadedModel = model
+        if (!modelReady || loadedModel == null) { statusText = "Still preparing offline voice model…"; return }
         stopListening()
         try {
-            recognizer = Recognizer(model, 16000.0f)
+            recognizer = Recognizer(loadedModel, 16000.0f)
             speech = SpeechService(recognizer, 16000.0f).also { it.startListening(this) }
             listening = true
             statusText = "Listening · Speak naturally"
