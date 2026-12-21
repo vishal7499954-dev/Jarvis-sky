@@ -1,7 +1,7 @@
 package com.jarvis.sky
 
 import android.Manifest
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -23,7 +23,7 @@ import org.vosk.android.RecognitionListener
 import org.vosk.android.SpeechService
 import java.io.File
 
-class MainActivity : Activity(), RecognitionListener {
+class MainActivity : ComponentActivity(), RecognitionListener {
     private lateinit var status: TextView
     private lateinit var transcript: TextView
     private var model: Model? = null
