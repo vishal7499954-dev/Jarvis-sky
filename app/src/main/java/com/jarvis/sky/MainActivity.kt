@@ -35,7 +35,10 @@ class MainActivity : ComponentActivity() {
     private var listening by mutableStateOf(false)
     private var micGranted by mutableStateOf(false)
     private var modelReady by mutableStateOf(false)
-    private val worker = Executors.newSingleThreadExecutor()
+
+    // Keep model loading separate from the blocking microphone session.
+    private val modelWorker = Executors.newSingleThreadExecutor()
+    private val listenWorker = Executors.newSingleThreadExecutor()
     private var transcriber: MicTranscriber? = null
     private val finishedLines = StringBuilder()
 
@@ -67,7 +70,7 @@ class MainActivity : ComponentActivity() {
             }
             .onProgress { fraction, file ->
                 runOnUiThread {
-                    statusText = "Downloading speech model · ${(fraction * 100).toInt()}% · $file"
+                    statusText = "Preparing speech model · ${(fraction * 100).toInt()}% · $file"
                 }
             }
 
@@ -89,7 +92,7 @@ class MainActivity : ComponentActivity() {
 
     private fun loadModel() {
         val activeTranscriber = transcriber ?: return
-        worker.execute {
+        modelWorker.execute {
             try {
                 activeTranscriber.load()
                 runOnUiThread {
@@ -149,7 +152,7 @@ class MainActivity : ComponentActivity() {
         transcriptText = ""
         listening = true
         statusText = "Listening · Speak normally"
-        worker.execute {
+        listenWorker.execute {
             try {
                 activeTranscriber.start()
             } catch (error: Exception) {
@@ -176,7 +179,8 @@ class MainActivity : ComponentActivity() {
             transcriber?.close()
         } catch (_: Exception) {
         }
-        worker.shutdownNow()
+        modelWorker.shutdownNow()
+        listenWorker.shutdownNow()
         transcriber = null
         super.onDestroy()
     }
@@ -256,7 +260,7 @@ private fun SpeechTestScreen(
                     Text("ALLOW MICROPHONE", color = Accent)
                 }
             } else {
-                Text("On-device English recognition · Offline after first download",
+                Text("On-device English recognition · Offline after first model download",
                     color = Secondary, fontSize = 10.sp,
                     modifier = Modifier.padding(top = 13.dp))
             }
