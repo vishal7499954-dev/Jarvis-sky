@@ -1,22 +1,20 @@
-# Jarvis Sky
+# Jarvis Sky — Speech Test
 
-An Android-first, local-first AI operator prototype.
+This milestone has exactly two app features:
+- Offline speech recognition using Vosk.
+- A live transcript showing interim and finalized recognized words.
 
-## Included in build 0.2
-- Vosk Android engine 0.3.47.
-- Bundled Vosk small English speech model (about 40 MB), copied to private app storage on first launch.
-- Offline speech recognition; no speech audio is uploaded.
-- First-launch Android microphone permission request.
-- Clean dark AI dashboard with live transcript and listening status.
-- Optional Accessibility settings shortcut. Android requires the user to enable an Accessibility service manually in system settings.
+## How to test
+1. Install the APK on the phone and allow microphone access.
+2. Wait until the status says the speech model is ready.
+3. Tap **START TEST** and speak naturally in English.
+4. Watch the live transcript update while you are speaking.
+5. Tap **STOP TEST** and repeat with different sentences.
 
-## Permissions
-- Microphone: requested by Android on first launch; needed only for voice input.
-- Accessibility: optional and never enabled silently. The app explains the purpose and opens Android settings only after the user taps the button.
-- No contacts, SMS, call log, location, or storage permission is requested.
+Use quiet and noisy environments and compare short phrases, longer sentences, and your normal speaking speed. The transcript shows what the recognizer actually heard; it does not execute commands.
 
-## Current limitations
-The Qwen3 GGUF picker/inference, visual screen understanding, floating panel, and autonomous action executor are not yet implemented in this milestone. The app currently provides the bundled Vosk voice-recognition shell and UI. The Vosk model is US English; it may be less accurate with some Indian-accented speech than an Indian-English model.
+## Recognition model
+The build downloads and verifies Vosk's small US English model, then bundles it into the APK. Recognition runs on-device; audio is not uploaded. The US English model may not be optimal for every Indian English accent, so accuracy must be tested on the target phone before choosing another model.
 
-## Build
-GitHub Actions downloads the Vosk model, verifies its SHA-256 checksum, bundles it into the APK, builds the debug APK, and uploads the APK artifact.
+## Not included in this milestone
+No wake word, speech output, AI chat, app launching, accessibility control, or phone automation.

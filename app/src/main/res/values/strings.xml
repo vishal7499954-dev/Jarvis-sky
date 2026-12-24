@@ -1,4 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Jarvis Sky</string>
-    <string name="accessibility_description">Jarvis Sky observes the active app for safety gating.</string>
 </resources>
