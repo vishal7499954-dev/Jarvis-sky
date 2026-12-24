@@ -10,11 +10,10 @@ android {
         applicationId = "com.jarvis.sky"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
     buildFeatures { compose = true }
-    androidResources { noCompress += listOf("conf", "fst", "mdl", "raw", "txt") }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -22,7 +21,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    implementation("com.alphacephei:vosk-android:0.3.47")
+    implementation("ai.moonshine:moonshine-voice:0.1.6")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-ktx:1.10.0")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
