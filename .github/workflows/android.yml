@@ -23,17 +23,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Download and verify bundled Vosk English model
-        run: |
-          mkdir -p app/src/main/assets
-          curl --fail --location --retry 4 --retry-all-errors \
-            https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip \
-            --output "$RUNNER_TEMP/vosk-model.zip"
-          echo "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498  $RUNNER_TEMP/vosk-model.zip" | sha256sum --check
-          unzip -q "$RUNNER_TEMP/vosk-model.zip" -d app/src/main/assets
-          mv app/src/main/assets/vosk-model-small-en-us-0.15 app/src/main/assets/vosk-model
-          test -s app/src/main/assets/vosk-model/conf/model.conf
-          du -sh app/src/main/assets/vosk-model
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload APK
